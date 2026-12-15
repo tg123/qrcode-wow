@@ -1,0 +1,22 @@
+name: Push Package
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Create Package
+      uses: BigWigsMods/packager@master
+      with:
+        args: ${{ github.event_name == 'pull_request' && '-S -d' || '-S' }}
+      env:
+        CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
