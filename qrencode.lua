@@ -235,6 +235,7 @@ local function get_version_eclevel(len,mode,requested_ec_level)
 	local bytes, bits, digits, modebits, c
 	local tab = { {10,9,8,8},{12,11,16,10},{14,13,16,12} }
 	local minversion = 40
+	local found = false
 	local maxec_level = requested_ec_level or 1
 	local min,max = 1, 4
 	if requested_ec_level and requested_ec_level >= 1 and requested_ec_level <= 4 then
@@ -263,6 +264,7 @@ local function get_version_eclevel(len,mode,requested_ec_level)
 				c = math.floor(modebits * 1 / 13)
 			end
 			if c >= len then
+				found = true
 				if version <= minversion then
 					minversion = version
 					maxec_level = ec_level
@@ -270,6 +272,9 @@ local function get_version_eclevel(len,mode,requested_ec_level)
 				break
 			end
 		end
+	end
+	if not found then
+		return nil
 	end
 	return minversion, maxec_level
 end
@@ -313,6 +318,9 @@ local function get_version_eclevel_mode_bistringlength(str,requested_ec_level,mo
 	end
 	local version, ec_level
 	version, ec_level = get_version_eclevel(#str,local_mode,requested_ec_level)
+	if not version then
+		return nil
+	end
 	local length_string = get_length(str,version,local_mode)
 	return version,ec_level,binary(local_mode,4),local_mode,length_string
 end
@@ -726,8 +734,8 @@ local function arrange_codewords_and_calculate_ec( version,ec_level,data )
 			size_ecblock_bytes   = blocks[2*i][1] - blocks[2*i][2]
 			cpty_ec_bits = cpty_ec_bits + size_ecblock_bytes * 8
 			datablocks[#datablocks + 1] = string.sub(data, pos * 8 + 1,( pos + size_datablock_bytes)*8)
-			tmp_tab = calculate_error_correction(datablocks[#datablocks],size_ecblock_bytes)
-			tmp_str = ""
+			local tmp_tab = calculate_error_correction(datablocks[#datablocks],size_ecblock_bytes)
+			local tmp_str = ""
 			for x=1,#tmp_tab do
 				tmp_str = tmp_str .. binary(tmp_tab[x],8)
 			end
@@ -1119,7 +1127,7 @@ end
 
 -- Add the data string (0's and 1's) to the matrix for the given mask.
 local function add_data_to_matrix(matrix,data,mask)
-	size = #matrix
+	local size = #matrix
 	local x,y,positions
 	local _x,_y,m
 	local dir = "up"
@@ -1311,6 +1319,9 @@ end
 local function qrcode( str, ec_level, mode )
 	local arranged_data, version, data_raw, mode, len_bitstring
 	version, ec_level, data_raw, mode, len_bitstring = get_version_eclevel_mode_bistringlength(str,ec_level)
+	if not version then
+		return false, "Text too long for a QR code"
+	end
 	data_raw = data_raw .. len_bitstring
 	data_raw = data_raw .. encode_data(str,mode)
 	data_raw = add_pad_data(version,ec_level,data_raw)

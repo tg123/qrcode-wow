@@ -1,8 +1,10 @@
-## Interface: 80205
+## Interface: 120200, 120107, 16001, 50504, 40402, 38002, 30405, 20506, 11509
+## X-Curse-Project-ID: 349611
 ## Title: QRCode for WOW
 ## Notes: Create QRCode in game Feedback farmer1992@gmail.com
 ## Author: Boshi Lian
 ## Version: @project-version@
+## SavedVariables: QRCodeWowDB
 
 qrencode.lua
 core.lua
